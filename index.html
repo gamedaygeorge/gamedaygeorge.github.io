@@ -142,6 +142,36 @@
             text-wrap: pretty;
         }
 
+        .aeo-badge {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.7em;
+            margin: 1.8rem 0 0;
+            padding: 0.8rem 1rem;
+            border: 1px solid #CFE0E2;
+            border-radius: 8px;
+            background: #F2F7F7;
+            font-size: 0.95rem;
+            color: #141B24;
+        }
+
+        .aeo-badge:hover {
+            text-decoration: none;
+            border-color: #0E6A75;
+        }
+
+        .aeo-badge svg {
+            width: 1.05em;
+            height: 1.05em;
+            flex: none;
+            margin-top: 0.28em;
+        }
+
+        .aeo-badge .more {
+            color: #0E6A75;
+            white-space: nowrap;
+        }
+
         footer {
             margin-top: 4rem;
             font-size: 0.85rem;
@@ -184,6 +214,15 @@
 
     <main class="container">
         <h1>Earth observation, satellites, space data &amp; the internet</h1>
+
+        <a class="aeo-badge" href="/aeo2026/">
+            <svg viewBox="-50 -50 100 100" aria-hidden="true" focusable="false">
+                <path d="M0 -48 C4 -19 19 -4 48 0 C19 4 4 19 0 48 C-4 19 -19 4 -48 0 C-19 -4 -4 -19 0 -48 Z" fill="#0E6A75"></path>
+            </svg>
+            <span>Diamond Sky is a proud sponsor of the 2026 Advancing Earth Observation Forum
+                &mdash; Hobart, 9&ndash;12 November.
+                <span class="more">George&rsquo;s sessions and more &rarr;</span></span>
+        </a>
 
         <p>
             Diamond Sky is an independent consultancy and software practice working across Earth observation,
