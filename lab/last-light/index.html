@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>LAST LIGHT — the eight-minute sunset · Diamond Sky Lab</title>
+
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon/favicon-64.png">
+    <link rel="apple-touch-icon" href="/assets/favicon/favicon-180.png">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description"
+        content="An interactive sunset: switch off the Sun and wait eight minutes for the dark to arrive, then remove the atmosphere to see where the Sun really is.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://diamondsky.au/lab/last-light/">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #070b14;
+            --panel: #0e1524;
+            --line: #223049;
+            --text: #dfe6f0;
+            --muted: #93a0b5;
+            --accent: #ffb454;
+            --teal: #5fd0dc;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+            font-size: 17px;
+            line-height: 1.6;
+            color: var(--text);
+            background: var(--bg);
+        }
+
+        a {
+            color: var(--teal);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--teal);
+            outline-offset: 2px;
+        }
+
+        .site-header {
+            border-bottom: 1px solid var(--line);
+        }
+
+        .site-header .inner,
+        .wide {
+            max-width: 1040px;
+            margin: 0 auto;
+            padding-left: 1.25rem;
+            padding-right: 1.25rem;
+        }
+
+        .site-header .inner {
+            padding-top: 1.1rem;
+            padding-bottom: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .lockup {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.7em;
+            font-family: Archivo, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--teal);
+        }
+
+        .lockup:hover {
+            text-decoration: none;
+        }
+
+        .lockup svg {
+            width: 1.1em;
+            height: 1.1em;
+            display: block;
+        }
+
+        .site-header nav {
+            display: flex;
+            gap: 1.25rem;
+            font-size: 0.95rem;
+        }
+
+        h1,
+        h2 {
+            font-family: Archivo, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+            font-weight: 700;
+        }
+
+        h1 {
+            font-size: 1.7rem;
+            line-height: 1.25;
+            margin: 2.2rem 0 0.3rem;
+            letter-spacing: 0.01em;
+        }
+
+        .lede {
+            color: var(--muted);
+            margin: 0 0 1.4rem;
+            max-width: 62ch;
+        }
+
+        h2 {
+            font-size: 1.15rem;
+            margin: 2.8rem 0 0;
+        }
+
+        .prose {
+            max-width: 68ch;
+        }
+
+        .prose p {
+            margin: 0.9rem 0 0;
+            text-wrap: pretty;
+        }
+
+        .scene-wrap {
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            overflow: hidden;
+            background: #000;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+        }
+
+        #scene {
+            aspect-ratio: 16 / 9;
+        }
+
+        #beam {
+            height: 116px;
+        }
+
+        @media (max-width: 600px) {
+            #scene {
+                aspect-ratio: 4 / 3;
+            }
+        }
+
+        .status {
+            margin: 0.9rem 0 0;
+            min-height: 3.3em;
+            max-width: 80ch;
+        }
+
+        .status strong {
+            font-weight: 600;
+        }
+
+        .status span {
+            color: var(--accent);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            align-items: center;
+            margin-top: 0.8rem;
+        }
+
+        button {
+            font: inherit;
+            font-size: 0.92rem;
+            color: var(--text);
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            padding: 0.45rem 1rem;
+            cursor: pointer;
+        }
+
+        button:hover {
+            border-color: #3a4d70;
+        }
+
+        button.primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #1b1204;
+            font-weight: 600;
+        }
+
+        button.primary.relight {
+            background: transparent;
+            color: var(--accent);
+        }
+
+        .speed {
+            display: inline-flex;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .speed button {
+            border: 0;
+            border-radius: 0;
+            padding: 0.45rem 0.75rem;
+            color: var(--muted);
+        }
+
+        .speed button[aria-pressed="true"] {
+            background: #1c2942;
+            color: var(--text);
+        }
+
+        .scrub {
+            display: block;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: var(--muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .scrub input {
+            display: block;
+            width: 100%;
+            margin-top: 0.3rem;
+            accent-color: var(--accent);
+        }
+
+        .readouts {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.6rem;
+            margin: 1.1rem 0 0;
+        }
+
+        @media (max-width: 700px) {
+            .readouts {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .readouts div {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 0.6rem 0.8rem;
+        }
+
+        .readouts dt {
+            font-size: 0.78rem;
+            color: var(--muted);
+        }
+
+        .readouts dd {
+            margin: 0.1rem 0 0;
+            font-size: 1.1rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .figure {
+            margin-top: 1.2rem;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: var(--panel);
+            overflow: hidden;
+        }
+
+        .caption {
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin: 0.45rem 0 0;
+        }
+
+        .bend {
+            max-width: 640px;
+        }
+
+        .bend svg {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .bend text {
+            font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+            font-size: 13px;
+            fill: #c9d3e2;
+        }
+
+        .bend .with-atmo,
+        .bend .without-atmo {
+            transition: opacity 0.6s;
+        }
+
+        .bend .without-atmo {
+            opacity: 0;
+        }
+
+        .bend.no-atmo .with-atmo {
+            opacity: 0;
+        }
+
+        .bend.no-atmo .without-atmo {
+            opacity: 1;
+        }
+
+        .fine {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        footer {
+            margin: 4rem 0 3rem;
+            font-size: 0.85rem;
+            color: var(--muted);
+            font-variant-caps: all-small-caps;
+            letter-spacing: 0.03em;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="inner">
+            <a class="lockup" href="/">
+                <svg viewBox="-50 -50 100 100" aria-hidden="true" focusable="false">
+                    <path d="M0 -48 C4 -19 19 -4 48 0 C19 4 4 19 0 48 C-4 19 -19 4 -48 0 C-19 -4 -4 -19 0 -48 Z" fill="currentColor"></path>
+                </svg>
+                DIAMOND&nbsp;SKY
+            </a>
+            <nav>
+                <a href="/">Home</a>
+                <a href="/work/">Work</a>
+                <a href="/lab/">Lab</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="wide">
+        <h1>LAST LIGHT</h1>
+        <p class="lede">
+            A sunset is old light, bent. Switch off the Sun and see how long the news takes to arrive.
+            Then take away the air and see where the Sun really is.
+        </p>
+
+        <div class="scene-wrap">
+            <canvas id="scene" role="img"
+                aria-label="Animated telephoto view of the Sun setting over the ocean. A dashed circle below the visible Sun marks its true geometric position."></canvas>
+        </div>
+
+        <p class="status"><strong id="statusHead" aria-live="polite"></strong> <span id="statusSub"></span></p>
+
+        <div class="controls">
+            <button id="sunBtn" class="primary" type="button">Switch off the Sun</button>
+            <button id="atmoBtn" type="button" aria-pressed="true">Atmosphere: on</button>
+            <button id="playBtn" type="button">Pause</button>
+            <div class="speed" role="group" aria-label="Playback speed">
+                <button type="button" data-speed="1" aria-pressed="false">1×</button>
+                <button type="button" data-speed="10" aria-pressed="false">10×</button>
+                <button type="button" data-speed="30" aria-pressed="true">30×</button>
+                <button type="button" data-speed="120" aria-pressed="false">120×</button>
+            </div>
+            <button id="restartBtn" type="button">Restart</button>
+        </div>
+
+        <label class="scrub">
+            <span id="clock"></span>
+            <input id="scrub" type="range" min="-510" max="900" step="1" value="-510" aria-label="Time relative to the Sun touching the horizon">
+        </label>
+
+        <dl class="readouts">
+            <div>
+                <dt>Sun appears at</dt>
+                <dd id="rApp"></dd>
+            </div>
+            <div>
+                <dt>Sun actually at</dt>
+                <dd id="rTrue"></dd>
+            </div>
+            <div>
+                <dt>Lifted by the air</dt>
+                <dd id="rLift"></dd>
+            </div>
+            <div>
+                <dt>Age of the light you see</dt>
+                <dd>8 min 19 s</dd>
+            </div>
+        </dl>
+
+        <div class="figure">
+            <canvas id="beam" role="img"
+                aria-label="Diagram of light travelling from the Sun to the Earth, taking 8 minutes 19 seconds."></canvas>
+        </div>
+        <p class="caption">Sun to Earth, 149.6 million km. Distances to scale, sizes not. Times are light-travel
+            times from the Sun, with the orbital distances of Mercury and Venus marked.</p>
+
+        <div class="prose">
+            <h2>Eight minutes of old light</h2>
+            <p>
+                Light covers the 149.6 million km from the Sun in about 499 seconds. Everything you see of the
+                Sun is that much out of date. If it went out right now, nothing on Earth would change for
+                8 minutes 19 seconds: same warmth, same colours, same sunset. No signal can outrun the last
+                light, so there is no way even to know.
+            </p>
+            <p>
+                Try it near the start: switch off the Sun while it is still well clear of the sea, and it will
+                carry on sinking for eight more minutes before it vanishes.
+            </p>
+
+            <h2>The Sun that isn't there</h2>
+            <p>
+                The second effect has nothing to do with travel time. Air bends light, and near the horizon it
+                bends it by about 0.57°, a touch more than the Sun's own width of 0.53°. So at the moment the
+                Sun appears to rest on the sea, the whole disc is, just, already below the horizon. You are
+                looking at an image carried over the curve of the Earth. The lower edge is lifted more than
+                the upper, which is why a setting Sun looks squashed.
+            </p>
+            <p>
+                Turn the atmosphere off above to drop the Sun to where it really is. You also lose the colour:
+                with no air to scatter light, the sky is black and the Sun is white.
+            </p>
+
+            <div class="figure bend" id="bend">
+                <svg viewBox="0 100 500 150" role="img"
+                    aria-label="Side view: sunlight curving through the atmosphere to reach an observer whose direct line to the Sun is blocked by the Earth.">
+                    <defs>
+                        <clipPath id="frame">
+                            <rect width="500" height="250"></rect>
+                        </clipPath>
+                    </defs>
+                    <g clip-path="url(#frame)">
+                        <circle class="with-atmo" cx="150" cy="620" r="492" fill="#5fa8e8" fill-opacity="0.22"></circle>
+                        <circle cx="150" cy="620" r="470" fill="#152238" stroke="#3a5276"></circle>
+                        <!-- horizon (tangent) line -->
+                        <line x1="150" y1="150" x2="490" y2="150" stroke="#93a0b5" stroke-dasharray="3 5"></line>
+                        <!-- apparent sun and curved ray -->
+                        <g class="with-atmo">
+                            <circle cx="440" cy="150" r="12" fill="#ff8a3c" fill-opacity="0.25" stroke="#ff8a3c"
+                                stroke-dasharray="4 4"></circle>
+                            <path d="M436 196 Q300 150 150 150" fill="none" stroke="#ffcf6b" stroke-width="2.5"></path>
+                            <text x="440" y="128" text-anchor="middle">Where it appears</text>
+                        </g>
+                        <!-- blocked straight line -->
+                        <g class="without-atmo">
+                            <line x1="436" y1="196" x2="301" y2="174.3" stroke="#ffcf6b" stroke-width="2.5"></line>
+                            <line x1="301" y1="174.3" x2="150" y2="150" stroke="#ff6b5a" stroke-width="2"
+                                stroke-dasharray="2 5"></line>
+                            <text x="250" y="205" text-anchor="middle" style="fill:#ff9a8c">Blocked by the Earth</text>
+                        </g>
+                        <circle cx="436" cy="196" r="12" fill="#ffd76b"></circle>
+                        <text x="436" y="230" text-anchor="middle">Where the Sun is</text>
+                        <circle cx="150" cy="148" r="4" fill="#fff"></circle>
+                        <text x="150" y="134" text-anchor="middle">You</text>
+                        <text x="300" y="142" text-anchor="middle" style="fill:#93a0b5">Horizon</text>
+                        <text class="with-atmo" x="40" y="150" text-anchor="middle" style="fill:#8fc4f2">Air</text>
+                    </g>
+                </svg>
+            </div>
+            <p class="caption">Not to scale: the bend and the depth of the atmosphere are hugely exaggerated.
+                This diagram follows the atmosphere switch.</p>
+
+            <h2>A common mix-up</h2>
+            <p>
+                It is tempting to combine the two: light takes eight minutes, the Earth turns 2° in eight
+                minutes, so the Sun must really be 2° further along than it looks. It isn't. The Sun is not
+                the thing moving; you are. The light reaching you now still arrives from the direction the Sun
+                actually lies in, to within about 20 arcseconds, roughly a hundredth of its width. The delay
+                changes <em>when</em> you see the Sun, not <em>where</em>. The atmosphere changes where.
+            </p>
+
+            <p class="fine">
+                Assumptions: a sea-level observer on the equator at an equinox, so the Sun drops straight down
+                at 15° per hour; standard refraction (Sæmundsson's formula); a light time of 499.0 s at one
+                astronomical unit. The view is a telephoto one, a few degrees across, or the Sun would be a
+                dot.
+            </p>
+
+            <footer>© Diamond Sky Australis Pty Ltd · ABN 35 692 456 438 · <a href="/lab/">Back to Lab</a></footer>
+        </div>
+    </main>
+
+    <script>
+        (() => {
+            'use strict';
+
+            const LIGHT = 499.0;         // light-travel time over 1 au, seconds
+            const RATE = 0.25 / 60;      // Sun's descent, degrees per second
+            const R_SUN = 0.2666;        // Sun's angular radius, degrees
+            const T0 = -510, T1 = 900;   // scrub range, seconds from touchdown
+            const PULSE = 40;            // seconds between beam pulses
+
+            const $ = id => document.getElementById(id);
+            const clamp01 = v => Math.max(0, Math.min(1, v));
+            const mix = (c1, c2, k) => [c1[0] + (c2[0] - c1[0]) * k, c1[1] + (c2[1] - c1[1]) * k, c1[2] + (c2[2] - c1[2]) * k];
+            const rgb = (c, al = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${al})`;
+
+            // Refraction in degrees for a true altitude in degrees (Saemundsson).
+            function refr(h) {
+                const x = Math.max(h, -1.5);
+                return 1.02 / Math.tan((x + 10.3 / (x + 5.11)) * Math.PI / 180) / 60;
+            }
+
+            // True altitude of the Sun's centre when its apparent lower limb touches the horizon.
+            const H_KISS = (() => {
+                let lo = -1, hi = 1;
+                for (let i = 0; i < 50; i++) {
+                    const c = (lo + hi) / 2, b = c - R_SUN;
+                    if (b + refr(b) > 0) hi = c; else lo = c;
+                }
+                return (lo + hi) / 2;
+            })();
+            const sunTrue = t => H_KISS - RATE * t;
+
+            function rng(seed) {
+                return () => {
+                    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+                    let x = Math.imul(seed ^ seed >>> 15, 1 | seed);
+                    x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x;
+                    return ((x ^ x >>> 14) >>> 0) / 4294967296;
+                };
+            }
+            const rand = rng(20261223);
+            const STARS = Array.from({ length: 170 }, () => ({ x: rand(), y: rand(), r: 0.5 + rand() * 1.1, p: rand() * 6.28, s: 0.6 + rand() * 1.8 }));
+            const GLINTS = Array.from({ length: 150 }, () => ({ u: Math.pow(rand(), 1.6), x: rand() * 2 - 1, p: rand() * 6.28, s: 1.5 + rand() * 3.5 }));
+
+            const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            // ---- state ----
+            let t = reduced ? 0 : T0;
+            let playing = !reduced;
+            let speed = 30;
+            let atmoOn = true;
+            let atmo = 1;          // animated 0..1
+            let lit = 1;           // animated 0..1, light arriving at Earth
+            let events = [];       // [{t, on}] switch events at the Sun, ascending
+            let kissDone = reduced;
+            let last = performance.now();
+
+            function emitAt(time) {
+                let on = true;
+                for (const e of events) { if (e.t <= time) on = e.on; else break; }
+                return on;
+            }
+            // The switch event whose light front arrives next, if any is in flight.
+            function flight(time) {
+                for (const e of events) if (e.t <= time && time - e.t < LIGHT) return e;
+                return null;
+            }
+
+            // ---- canvases ----
+            function setup(id) {
+                const c = $(id), o = { c, ctx: c.getContext('2d'), w: 0, h: 0 };
+                o.fit = () => {
+                    const r = c.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+                    o.w = r.width; o.h = r.height;
+                    c.width = Math.max(1, Math.round(r.width * d));
+                    c.height = Math.max(1, Math.round(r.height * d));
+                    o.ctx.setTransform(d, 0, 0, d, 0, 0);
+                };
+                o.fit();
+                return o;
+            }
+            const scene = setup('scene'), beam = setup('beam');
+            addEventListener('resize', () => { scene.fit(); beam.fit(); });
+
+            // ---- sky palette, keyed on the Sun's true altitude ----
+            const PAL = [
+                [2.5, [70, 98, 150], [226, 150, 90], [255, 196, 110]],
+                [-0.3, [46, 62, 110], [214, 104, 70], [255, 140, 60]],
+                [-3.5, [14, 22, 52], [70, 52, 90], [200, 96, 60]],
+                [-6.5, [5, 8, 20], [12, 16, 36], [40, 34, 50]]
+            ];
+            function palette(h) {
+                if (h >= PAL[0][0]) return PAL[0].slice(1);
+                for (let i = 1; i < PAL.length; i++) {
+                    if (h >= PAL[i][0]) {
+                        const k = (h - PAL[i][0]) / (PAL[i - 1][0] - PAL[i][0]);
+                        return [1, 2, 3].map(j => mix(PAL[i][j], PAL[i - 1][j], k));
+                    }
+                }
+                return PAL[PAL.length - 1].slice(1);
+            }
+            const NIGHT = [3, 5, 12], BLACK = [0, 0, 0];
+
+            function drawScene(now) {
+                const { ctx, w: W, h: H } = scene;
+                const hy = Math.round(H * 0.64);
+                const ppd = Math.min(W / 7.5, hy / 2.85);
+                const sx = W * 0.44;
+                const hc = sunTrue(t);
+                const app = h => h + atmo * refr(h);
+                const top = app(hc + R_SUN), bot = app(hc - R_SUN);
+                const cyA = hy - (top + bot) / 2 * ppd;
+                const ry = Math.max(0.5, (top - bot) / 2 * ppd), rx = R_SUN * ppd;
+                const cyT = hy - hc * ppd;
+                const sec = now / 1000;
+
+                const [pTop, pMid, pHor] = palette(hc).map(c => mix(BLACK, mix(NIGHT, c, lit), atmo));
+
+                // sky
+                let g = ctx.createLinearGradient(0, 0, 0, hy);
+                g.addColorStop(0, rgb(pTop)); g.addColorStop(0.62, rgb(pMid)); g.addColorStop(1, rgb(pHor));
+                ctx.fillStyle = g;
+                ctx.fillRect(0, 0, W, hy);
+
+                // stars
+                const starA = 1 - atmo * lit * clamp01((hc + 6.5) / 3);
+                if (starA > 0.01) {
+                    ctx.fillStyle = '#fff';
+                    for (const s of STARS) {
+                        ctx.globalAlpha = starA * (0.45 + 0.55 * (reduced ? 1 : 0.5 + 0.5 * Math.sin(sec * s.s + s.p)));
+                        ctx.beginPath();
+                        ctx.arc(s.x * W, s.y * hy * 0.97, s.r, 0, 6.2832);
+                        ctx.fill();
+                    }
+                    ctx.globalAlpha = 1;
+                }
+
+                // sun colour: reddens toward the horizon, white with no air
+                const cA = (top + bot) / 2;
+                const sunCol = mix([255, 255, 248], mix([255, 96, 40], [255, 232, 160], Math.pow(clamp01(cA / 2.3), 0.7)), atmo);
+
+                // glow
+                ctx.save();
+                ctx.beginPath(); ctx.rect(0, 0, W, hy); ctx.clip();
+                ctx.globalCompositeOperation = 'lighter';
+                const depth = Math.max(0, -top);
+                const glow = atmo * lit * Math.exp(-depth / 1.5);
+                if (glow > 0.01) {
+                    const gy = Math.min(cyA, hy);
+                    g = ctx.createRadialGradient(sx, gy, 0, sx, gy, 2.8 * ppd);
+                    g.addColorStop(0, rgb(sunCol, 0.6 * glow)); g.addColorStop(0.35, rgb(sunCol, 0.22 * glow)); g.addColorStop(1, rgb(sunCol, 0));
+                    ctx.fillStyle = g;
+                    ctx.fillRect(0, 0, W, hy);
+                }
+                const glare = (1 - atmo) * lit;
+                if (glare > 0.01) {
+                    g = ctx.createRadialGradient(sx, cyA, rx * 0.8, sx, cyA, rx * 2.6);
+                    g.addColorStop(0, `rgba(255,255,255,${0.4 * glare})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+                    ctx.fillStyle = g;
+                    ctx.fillRect(0, 0, W, hy);
+                }
+                ctx.restore();
+
+                // sun disc (the ocean, drawn next, hides whatever is below the horizon)
+                if (lit > 0.01) {
+                    ctx.globalAlpha = lit;
+                    g = ctx.createRadialGradient(sx, cyA, 0, sx, cyA, rx);
+                    g.addColorStop(0, rgb(mix(sunCol, [255, 255, 255], 0.35))); g.addColorStop(1, rgb(sunCol));
+                    ctx.fillStyle = g;
+                    ctx.beginPath();
+                    ctx.ellipse(sx, cyA, rx, ry, 0, 0, 6.2832);
+                    ctx.fill();
+                    ctx.globalAlpha = 1;
+                }
+
+                // ocean
+                const oTop = [Math.max(2, pHor[0] * 0.6), Math.max(4, pHor[1] * 0.6), Math.max(9, pHor[2] * 0.6)];
+                const oBot = [Math.max(2, pTop[0] * 0.3), Math.max(4, pTop[1] * 0.3), Math.max(9, pTop[2] * 0.3)];
+                g = ctx.createLinearGradient(0, hy, 0, H);
+                g.addColorStop(0, rgb(oTop)); g.addColorStop(0.5, rgb(mix(oTop, oBot, 0.75))); g.addColorStop(1, rgb(oBot));
+                ctx.fillStyle = g;
+                ctx.fillRect(0, hy, W, H - hy);
+
+                // reflection
+                ctx.save();
+                ctx.beginPath(); ctx.rect(0, hy, W, H - hy); ctx.clip();
+                ctx.globalCompositeOperation = 'lighter';
+                if (glow > 0.01) {
+                    ctx.save();
+                    ctx.translate(sx, hy); ctx.scale(1, 2.4);
+                    g = ctx.createRadialGradient(0, 0, 0, 0, 0, W * 0.17);
+                    g.addColorStop(0, rgb(sunCol, 0.3 * glow)); g.addColorStop(1, rgb(sunCol, 0));
+                    ctx.fillStyle = g;
+                    ctx.fillRect(-W, 0, 2 * W, H);
+                    ctx.restore();
+                }
+                const vis = lit * (top > 0 ? clamp01(top / (top - bot)) : 0);
+                if (vis > 0.01) {
+                    const k = W / 960;
+                    ctx.fillStyle = rgb(mix(sunCol, [255, 255, 255], 0.25));
+                    for (const q of GLINTS) {
+                        const y = hy + 2 + q.u * (H - hy - 4);
+                        const half = rx * (0.9 + q.u * 5.5);
+                        const len = (6 + q.u * 40) * k, th = 1 + q.u * 2.4 * k;
+                        const tw = reduced ? 0.7 : Math.max(0, Math.sin(sec * q.s + q.p));
+                        ctx.globalAlpha = vis * (0.2 + 0.8 * tw) * (1 - q.u * 0.45);
+                        ctx.fillRect(sx + q.x * half - len / 2, y, len, th);
+                    }
+                    ctx.globalAlpha = 1;
+                }
+                ctx.restore();
+
+                // horizon haze line
+                ctx.strokeStyle = rgb(mix(pHor, [255, 255, 255], 0.2), 0.5);
+                ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.moveTo(0, hy + 0.5); ctx.lineTo(W, hy + 0.5); ctx.stroke();
+
+                // labels
+                const fs = Math.max(11, Math.min(14, W / 60));
+                ctx.font = `${fs}px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif`;
+                ctx.textBaseline = 'middle';
+
+                // true position marker
+                const ghostA = Math.max(atmo, 1 - lit);
+                if (ghostA > 0.02) {
+                    ctx.save();
+                    ctx.globalAlpha = ghostA;
+                    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+                    ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+                    ctx.lineWidth = 1.5;
+                    ctx.setLineDash([5, 5]);
+                    ctx.beginPath(); ctx.arc(sx, cyT, rx, 0, 6.2832); ctx.fill(); ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.lineWidth = 1;
+                    ctx.beginPath(); ctx.moveTo(sx + rx + 4, cyT); ctx.lineTo(sx + rx + 26, cyT); ctx.stroke();
+                    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(lit < 0.5 ? 'The Sun, now dark' : 'Where it really is', sx + rx + 32, cyT);
+                    ctx.restore();
+                }
+                const seenA = Math.min(lit, atmo) * (top > 0.05 ? 1 : 0);
+                if (seenA > 0.02) {
+                    ctx.save();
+                    ctx.globalAlpha = seenA;
+                    const ly = Math.min(cyA, hy - fs);
+                    ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+                    ctx.beginPath(); ctx.moveTo(sx - rx - 4, ly); ctx.lineTo(sx - rx - 26, ly); ctx.stroke();
+                    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+                    ctx.textAlign = 'right';
+                    ctx.fillText('What you see', sx - rx - 32, ly);
+                    ctx.restore();
+                }
+
+                ctx.fillStyle = 'rgba(255,255,255,0.45)';
+                ctx.textAlign = 'left';
+                ctx.font = `${Math.max(10, fs - 2)}px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif`;
+                ctx.fillText(`Telephoto view, about ${Math.round(W / ppd)}° wide`, 12, H - 14);
+                if (atmo < 0.5) {
+                    ctx.textAlign = 'right';
+                    ctx.fillText('No atmosphere', W - 12, H - 14);
+                }
+
+                return { hc, top, bot };
+            }
+
+            const mmss = s => { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+
+            function drawBeam() {
+                const { ctx, w: W, h: H } = beam;
+                ctx.clearRect(0, 0, W, H);
+                const x0 = 36, x1 = W - 36, y = 44, X = f => x0 + (x1 - x0) * f;
+                const font = '11px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif';
+                ctx.font = font; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+
+                // track
+                ctx.strokeStyle = '#223049'; ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+
+                // lit stretches of the path, newest light at the Sun end
+                const past = events.filter(e => e.t <= t).reverse();
+                const segs = [], fronts = [];
+                let cur = emitAt(t), f0 = 0;
+                for (let i = 0; i < past.length; i++) {
+                    const f = (t - past[i].t) / LIGHT;
+                    if (f >= 1) break;
+                    if (cur) segs.push([f0, f]);
+                    fronts.push({ f, on: past[i].on });
+                    f0 = f;
+                    cur = i + 1 < past.length ? past[i + 1].on : true;
+                }
+                if (cur) segs.push([f0, 1]);
+
+                for (const [a, b] of segs) {
+                    const g = ctx.createLinearGradient(0, y - 6, 0, y + 6);
+                    g.addColorStop(0, 'rgba(255,200,90,0)'); g.addColorStop(0.5, 'rgba(255,200,90,0.6)'); g.addColorStop(1, 'rgba(255,200,90,0)');
+                    ctx.fillStyle = g;
+                    ctx.fillRect(X(a), y - 6, X(b) - X(a), 12);
+                }
+                // pulses travelling at light speed
+                ctx.fillStyle = '#fff3d0';
+                for (let n = Math.ceil((t - LIGHT) / PULSE); n * PULSE <= t; n++) {
+                    const te = n * PULSE;
+                    if (!emitAt(te)) continue;
+                    ctx.beginPath(); ctx.arc(X((t - te) / LIGHT), y, 2, 0, 6.2832); ctx.fill();
+                }
+                // wavefronts
+                for (const fr of fronts) {
+                    const x = X(fr.f);
+                    ctx.strokeStyle = fr.on ? '#ffd76b' : '#ff7a66'; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.moveTo(x, y - 13); ctx.lineTo(x, y + 13); ctx.stroke();
+                    ctx.fillStyle = fr.on ? '#ffd76b' : '#ff9a8c';
+                    const lab = fr.on ? 'first light' : 'last light';
+                    const half = ctx.measureText(lab).width / 2;
+                    ctx.fillText(lab, Math.max(x0 + 22 + half, Math.min(x1 - 14 - half, x)), y - 24);
+                }
+
+                // waypoints
+                ctx.fillStyle = '#93a0b5';
+                for (const [f, name] of [[0.387, 'Mercury 3:13'], [0.723, 'Venus 6:01']]) {
+                    ctx.beginPath(); ctx.arc(X(f), y + 20, 2.5, 0, 6.2832); ctx.fill();
+                    ctx.fillText(name, X(f), y + 36);
+                }
+
+                // Sun
+                const on = emitAt(t);
+                if (on) {
+                    const g = ctx.createRadialGradient(x0, y, 4, x0, y, 26);
+                    g.addColorStop(0, 'rgba(255,200,90,0.55)'); g.addColorStop(1, 'rgba(255,200,90,0)');
+                    ctx.fillStyle = g; ctx.fillRect(x0 - 26, y - 26, 52, 52);
+                }
+                ctx.beginPath(); ctx.arc(x0, y, 13, 0, 6.2832);
+                ctx.fillStyle = on ? '#ffd76b' : '#141c2c'; ctx.fill();
+                if (!on) { ctx.strokeStyle = '#6b7890'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]); }
+
+                // Earth
+                const day = emitAt(t - LIGHT);
+                ctx.beginPath(); ctx.arc(x1, y, 7, 0, 6.2832);
+                ctx.fillStyle = '#17243c'; ctx.fill();
+                if (day) { ctx.beginPath(); ctx.arc(x1, y, 7, Math.PI / 2, Math.PI * 1.5); ctx.fillStyle = '#5aa9f0'; ctx.fill(); }
+                ctx.strokeStyle = '#3a5276'; ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.arc(x1, y, 7, 0, 6.2832); ctx.stroke();
+
+                ctx.fillStyle = '#c9d3e2';
+                ctx.fillText(on ? 'Sun' : 'Sun (off)', Math.max(x0, 30), y + 36);
+                ctx.fillText('Earth 8:19', Math.min(x1, W - 32), y + 36);
+            }
+
+            // ---- text ----
+            const setText = (el, s) => { if (el.textContent !== s) el.textContent = s; };
+            const deg = v => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(2)}°`;
+            const el = {
+                head: $('statusHead'), sub: $('statusSub'), clock: $('clock'), scrub: $('scrub'),
+                app: $('rApp'), tru: $('rTrue'), lift: $('rLift'),
+                sun: $('sunBtn'), atmo: $('atmoBtn'), play: $('playBtn'), bend: $('bend')
+            };
+
+            function sync(v) {
+                const emitting = emitAt(t), arriving = emitAt(t - LIGHT), fl = flight(t);
+                const cApp = (v.top + v.bot) / 2;
+                let head, sub = '';
+
+                if (fl && !fl.on) {
+                    head = 'The Sun is out, but nothing here has changed. Its last light is still crossing the gap.';
+                    sub = `Dark in ${mmss(LIGHT - (t - fl.t))}`;
+                } else if (fl && fl.on) {
+                    head = 'The Sun is burning again, and you cannot know it yet.';
+                    sub = `First light in ${mmss(LIGHT - (t - fl.t))}`;
+                } else if (!arriving) {
+                    head = 'Dark. The last light took 8 minutes 19 seconds to cross 149.6 million km.';
+                } else if (!atmoOn) {
+                    head = v.hc + R_SUN > 0
+                        ? 'No air: nothing bends the light and nothing colours it. The Sun sits exactly where it is.'
+                        : 'Without air the Sun has already set. The sunset you were watching was bent over the horizon.';
+                } else if (v.top <= 0) {
+                    head = 'The Sun has set. The glow fades slowly, still lit by light that is eight minutes old.';
+                } else if (v.hc + R_SUN <= 0) {
+                    head = 'The Sun seems to rest on the sea. The dashed circle is where it really is: already below the horizon.';
+                } else {
+                    head = 'Every photon reaching you left the Sun 8 minutes 19 seconds ago. The dashed circle marks where the Sun really is.';
+                }
+                setText(el.head, head);
+                setText(el.sub, sub);
+
+                setText(el.clock, t < 0 ? `${mmss(-t)} until the Sun touches the horizon` : `${mmss(t)} since the Sun touched the horizon`);
+                if (document.activeElement !== el.scrub || playing) el.scrub.value = Math.min(T1, t);
+
+                setText(el.app, !arriving ? 'not visible' : v.top <= 0 ? 'below horizon' : deg(cApp));
+                setText(el.tru, deg(v.hc));
+                setText(el.lift, arriving && v.top > 0 ? `${(cApp - v.hc).toFixed(2)}°` : '—');
+
+                setText(el.sun, emitting ? 'Switch off the Sun' : 'Switch the Sun back on');
+                el.sun.classList.toggle('relight', !emitting);
+                setText(el.atmo, `Atmosphere: ${atmoOn ? 'on' : 'off'}`);
+                el.atmo.setAttribute('aria-pressed', atmoOn);
+                setText(el.play, playing ? 'Pause' : 'Play');
+                el.bend.classList.toggle('no-atmo', !atmoOn);
+            }
+
+            // ---- loop ----
+            function frame(now) {
+                const dt = Math.min(0.1, (now - last) / 1000);
+                last = now;
+                if (playing) {
+                    let tn = t + dt * speed;
+                    if (!kissDone && t < 0 && tn >= 0) {
+                        kissDone = true;
+                        if (atmoOn && events.length === 0) { tn = 0; playing = false; }
+                    }
+                    if (tn >= T1 && !flight(tn)) { tn = t < T1 ? T1 : tn; playing = false; }
+                    t = tn;
+                }
+                atmo += ((atmoOn ? 1 : 0) - atmo) * Math.min(1, dt * 4);
+                lit += ((emitAt(t - LIGHT) ? 1 : 0) - lit) * Math.min(1, dt * 10);
+                const v = drawScene(now);
+                drawBeam();
+                sync(v);
+                requestAnimationFrame(frame);
+            }
+
+            function restart() {
+                t = T0; events = []; kissDone = false; playing = true; atmoOn = true;
+            }
+
+            // ---- controls ----
+            el.sun.addEventListener('click', () => {
+                events = events.filter(e => e.t <= t);
+                events.push({ t, on: !emitAt(t) });
+                playing = true;
+            });
+            el.atmo.addEventListener('click', () => { atmoOn = !atmoOn; });
+            el.play.addEventListener('click', () => {
+                if (!playing && t >= T1 && !flight(t)) restart(); else playing = !playing;
+            });
+            $('restartBtn').addEventListener('click', restart);
+            el.scrub.addEventListener('input', () => { t = +el.scrub.value; playing = false; kissDone = true; });
+            document.querySelectorAll('.speed button').forEach(b => b.addEventListener('click', () => {
+                speed = +b.dataset.speed;
+                document.querySelectorAll('.speed button').forEach(o => o.setAttribute('aria-pressed', o === b));
+            }));
+
+            requestAnimationFrame(frame);
+        })();
+    </script>
+    <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c8ee9f4543d64e628fdb89325342122c"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+
+</html>
