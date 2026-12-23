@@ -175,9 +175,9 @@
         }
 
         .status span {
+            display: block;
             color: var(--accent);
             font-variant-numeric: tabular-nums;
-            white-space: nowrap;
         }
 
         .controls {
@@ -210,9 +210,56 @@
             font-weight: 600;
         }
 
-        button.primary.relight {
-            background: transparent;
+        button.outline {
+            border-color: var(--accent);
             color: var(--accent);
+        }
+
+        .pair {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.8rem;
+            margin-top: 1.1rem;
+        }
+
+        @media (max-width: 600px) {
+            .pair {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .pair div {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 1rem 1.1rem 1.1rem;
+        }
+
+        .pair .big {
+            font-family: Archivo, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+            font-weight: 700;
+            font-size: 1.45rem;
+            line-height: 1.25;
+            margin: 0;
+            color: var(--accent);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .pair div + div .big {
+            color: var(--teal);
+        }
+
+        .pair p + p {
+            margin: 0.4rem 0 0;
+            font-size: 0.95rem;
+            color: #c3cddc;
+        }
+
+        .reading {
+            margin: 0.6rem 0 0;
+            padding-left: 1.1rem;
+            font-size: 0.85rem;
+            color: var(--muted);
         }
 
         .speed {
@@ -306,7 +353,7 @@
 
         .bend text {
             font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
-            font-size: 13px;
+            font-size: 16px;
             fill: #c9d3e2;
         }
 
@@ -374,9 +421,10 @@
         <p class="status"><strong id="statusHead" aria-live="polite"></strong> <span id="statusSub"></span></p>
 
         <div class="controls">
-            <button id="sunBtn" class="primary" type="button">Switch off the Sun</button>
+            <button id="demoBtn" class="primary" type="button">Run the eight-minute demo</button>
+            <button id="sunBtn" class="outline" type="button">Switch off the Sun</button>
             <button id="atmoBtn" type="button" aria-pressed="true">Atmosphere: on</button>
-            <button id="playBtn" type="button">Pause</button>
+            <button id="playBtn" type="button">Play</button>
             <div class="speed" role="group" aria-label="Playback speed">
                 <button type="button" data-speed="1" aria-pressed="false">1×</button>
                 <button type="button" data-speed="10" aria-pressed="false">10×</button>
@@ -388,7 +436,7 @@
 
         <label class="scrub">
             <span id="clock"></span>
-            <input id="scrub" type="range" min="-510" max="900" step="1" value="-510" aria-label="Time relative to the Sun touching the horizon">
+            <input id="scrub" type="range" min="-510" max="900" step="1" value="-510" aria-label="Time in seconds. Zero is the moment the Sun appears to touch the horizon with the atmosphere on.">
         </label>
 
         <dl class="readouts">
@@ -405,8 +453,8 @@
                 <dd id="rLift"></dd>
             </div>
             <div>
-                <dt>Age of the light you see</dt>
-                <dd>8 min 19 s</dd>
+                <dt>Age of the sunlight arriving</dt>
+                <dd id="rAge">about 8 min 19 s</dd>
             </div>
         </dl>
 
@@ -418,23 +466,44 @@
             times from the Sun, with the orbital distances of Mercury and Venus marked.</p>
 
         <div class="prose">
+            <h2>Two delays in one sunset</h2>
+            <div class="pair">
+                <div>
+                    <p class="big" id="cmpLight">8 minutes 19 seconds</p>
+                    <p>How long sunlight takes to reach you at Earth's average orbital distance.</p>
+                </div>
+                <div>
+                    <p class="big" id="cmpAir">2 minutes 18 seconds</p>
+                    <p>How much longer the atmosphere lets you see the Sun in this example.</p>
+                </div>
+            </div>
+            <p class="caption">The second figure is the gap between geometric and apparent sunset, for the
+                equatorial equinox and standard atmosphere modelled here.</p>
+
             <h2>Eight minutes of old light</h2>
             <p>
-                Light covers the 149.6 million km from the Sun in about 499 seconds. Everything you see of the
-                Sun is that much out of date. If it went out right now, nothing on Earth would change for
-                8 minutes 19 seconds: same warmth, same colours, same sunset. No signal can outrun the last
-                light, so there is no way even to know.
+                Light covers the 149.6 million km from the Sun in about 499 seconds, so the sunlight reaching
+                you now left the Sun about eight minutes and nineteen seconds ago. Everything you see of the
+                Sun is that much out of date.
             </p>
             <p>
-                Try it near the start: switch off the Sun while it is still well clear of the sea, and it will
-                carry on sinking for eight more minutes before it vanishes.
+                Imagine that the Sun instantaneously stops emitting light, while everything else remains
+                unchanged. Nothing on Earth would change for those eight minutes: same warmth, same colours,
+                same sunset. No signal can outrun the last light, so there is no way even to know.
+            </p>
+            <p>
+                The demo button above shows it at its clearest: the Sun is switched off while still well clear
+                of the sea, and carries on sinking for eight more minutes before it vanishes. Switch it off
+                later and it sets in the ordinary way first; the dark then arrives during twilight.
             </p>
 
             <h2>The Sun that isn't there</h2>
             <p>
                 The second effect has nothing to do with travel time. Air bends light, and near the horizon it
-                bends it by about 0.57°, a touch more than the Sun's own width of 0.53°. So at the moment the
-                Sun appears to rest on the sea, the whole disc is, just, already below the horizon. You are
+                bends it by about 0.57°, a touch more than the Sun's own width of 0.53°. The exact amount of
+                bending varies with atmospheric pressure, temperature and the structure of the air near the
+                horizon. Under the standard atmospheric conditions modelled here, at the moment the Sun
+                appears to rest on the sea the whole disc is, just, already below the horizon. You are
                 looking at an image carried over the curve of the Earth. The lower edge is lifted more than
                 the upper, which is why a setting Sun looks squashed.
             </p>
@@ -484,19 +553,35 @@
 
             <h2>A common mix-up</h2>
             <p>
-                It is tempting to combine the two: light takes eight minutes, the Earth turns 2° in eight
-                minutes, so the Sun must really be 2° further along than it looks. It isn't. The Sun is not
-                the thing moving; you are. The light reaching you now still arrives from the direction the Sun
-                actually lies in, to within about 20 arcseconds, roughly a hundredth of its width. The delay
-                changes <em>when</em> you see the Sun, not <em>where</em>. The atmosphere changes where.
+                In the eight minutes sunlight takes to reach us, Earth rotates through about 2°. Does that
+                mean the Sun is really 2° further along than it appears?
+            </p>
+            <p>
+                No. Earth's rotation changes the direction of your local horizon while the light is
+                travelling. When the light arrives, you see it relative to the horizon as it is now.
+            </p>
+            <p>
+                Earth's orbital motion does introduce a much smaller effect, called aberration, shifting the
+                apparent direction of the Sun by about 20 arcseconds — roughly one hundredth of its diameter.
+                Atmospheric refraction near the horizon produces a shift around a hundred times larger.
             </p>
 
             <p class="fine">
                 Assumptions: a sea-level observer on the equator at an equinox, so the Sun drops straight down
-                at 15° per hour; standard refraction (Sæmundsson's formula); a light time of 499.0 s at one
-                astronomical unit. The view is a telephoto one, a few degrees across, or the Sun would be a
-                dot.
+                at 15° per hour; standard refraction (Sæmundsson's formula); a light time of 499 s, the
+                centre-to-centre figure at one astronomical unit. The real figure varies by about 8 s either
+                way over the year with Earth's distance, and by a couple of seconds with where on the Sun's
+                surface the light left. The clock counts from the moment the Sun appears to touch the horizon
+                with the atmosphere on. The view is a telephoto one, a few degrees across, or the Sun would
+                be a dot.
             </p>
+            <p class="fine">Further reading:</p>
+            <ul class="reading">
+                <li><a href="https://ssd.jpl.nasa.gov/astro_par.html">NASA/JPL, Astrodynamic Parameters</a></li>
+                <li><a href="https://aa.usno.navy.mil/faq/RST_defs">US Naval Observatory, Rise, Set and Twilight Definitions</a></li>
+                <li><a href="https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/FORTRAN/req/abcorr.html">NASA/JPL NAIF, Aberration Corrections</a></li>
+                <li>Reda and Andreas, Solar Position Algorithm for Solar Radiation Applications, NREL/TP-560-34302</li>
+            </ul>
 
             <footer>© Diamond Sky Australis Pty Ltd · ABN 35 692 456 438 · <a href="/lab/">Back to Lab</a></footer>
         </div>
@@ -506,7 +591,8 @@
         (() => {
             'use strict';
 
-            const LIGHT = 499.0;         // light-travel time over 1 au, seconds
+            const AU_KM = 149597870.7, C_KMS = 299792.458;
+            const LIGHT = AU_KM / C_KMS; // light-travel time over 1 au, seconds (499.005)
             const RATE = 0.25 / 60;      // Sun's descent, degrees per second
             const R_SUN = 0.2666;        // Sun's angular radius, degrees
             const T0 = -510, T1 = 900;   // scrub range, seconds from touchdown
@@ -523,15 +609,21 @@
                 return 1.02 / Math.tan((x + 10.3 / (x + 5.11)) * Math.PI / 180) / 60;
             }
 
-            // True altitude of the Sun's centre when its apparent lower limb touches the horizon.
-            const H_KISS = (() => {
-                let lo = -1, hi = 1;
-                for (let i = 0; i < 50; i++) {
-                    const c = (lo + hi) / 2, b = c - R_SUN;
-                    if (b + refr(b) > 0) hi = c; else lo = c;
+            // True altitude that refraction lifts exactly onto the horizon.
+            const H_HOR = (() => {
+                let lo = -1.4, hi = 1;
+                for (let i = 0; i < 60; i++) {
+                    const h = (lo + hi) / 2;
+                    if (h + refr(h) > 0) hi = h; else lo = h;
                 }
                 return (lo + hi) / 2;
             })();
+            // True altitude of the Sun's centre when its apparent lower limb touches the horizon (t = 0).
+            const H_KISS = H_HOR + R_SUN;
+            const T_GEO_CONTACT = (H_KISS - R_SUN) / RATE;   // true lower limb reaches the horizon
+            const T_GEO_SET = (H_KISS + R_SUN) / RATE;       // true upper limb reaches the horizon
+            const T_APP_SET = 2 * R_SUN / RATE;              // apparent upper limb reaches the horizon
+            const EXTENSION = T_APP_SET - T_GEO_SET;         // extra visibility given by refraction
             const sunTrue = t => H_KISS - RATE * t;
 
             function rng(seed) {
@@ -549,14 +641,14 @@
             const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
             // ---- state ----
-            let t = reduced ? 0 : T0;
-            let playing = !reduced;
+            let t = T0;
+            let playing = false;   // starts paused; the demo button or Play sets it going
             let speed = 30;
             let atmoOn = true;
             let atmo = 1;          // animated 0..1
             let lit = 1;           // animated 0..1, light arriving at Earth
             let events = [];       // [{t, on}] switch events at the Sun, ascending
-            let kissDone = reduced;
+            let kissDone = false;
             let last = performance.now();
 
             function emitAt(time) {
@@ -564,10 +656,14 @@
                 for (const e of events) { if (e.t <= time) on = e.on; else break; }
                 return on;
             }
-            // The switch event whose light front arrives next, if any is in flight.
-            function flight(time) {
-                for (const e of events) if (e.t <= time && time - e.t < LIGHT) return e;
-                return null;
+            // Switch events whose wavefronts are still travelling, in order of arrival.
+            function fronts(time) {
+                return events.filter(e => e.t <= time && time - e.t < LIGHT);
+            }
+            // Apparent altitude of the Sun's upper limb at a given time, for the current atmosphere setting.
+            function topAt(time) {
+                const h = sunTrue(time) + R_SUN;
+                return atmoOn ? h + refr(h) : h;
             }
 
             // ---- canvases ----
@@ -854,46 +950,68 @@
             const deg = v => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(2)}°`;
             const el = {
                 head: $('statusHead'), sub: $('statusSub'), clock: $('clock'), scrub: $('scrub'),
-                app: $('rApp'), tru: $('rTrue'), lift: $('rLift'),
+                app: $('rApp'), tru: $('rTrue'), lift: $('rLift'), age: $('rAge'),
                 sun: $('sunBtn'), atmo: $('atmoBtn'), play: $('playBtn'), bend: $('bend')
             };
 
+            const AGE = `about ${Math.floor(LIGHT / 60)} min ${Math.round(LIGHT % 60)} s`;
+
             function sync(v) {
-                const emitting = emitAt(t), arriving = emitAt(t - LIGHT), fl = flight(t);
+                // Three separate things: what the Sun is doing now, what is arriving here now,
+                // and any changes still crossing the gap.
+                const emitting = emitAt(t), arriving = emitAt(t - LIGHT), fr = fronts(t);
                 const cApp = (v.top + v.bot) / 2;
+                const eta = e => mmss(LIGHT - (t - e.t));
                 let head, sub = '';
 
-                if (fl && !fl.on) {
-                    head = 'The Sun is out, but nothing here has changed. Its last light is still crossing the gap.';
-                    sub = `Dark in ${mmss(LIGHT - (t - fl.t))}`;
-                } else if (fl && fl.on) {
-                    head = 'The Sun is burning again, and you cannot know it yet.';
-                    sub = `First light in ${mmss(LIGHT - (t - fl.t))}`;
+                if (fr.length === 1 && !fr[0].on) {
+                    if (topAt(fr[0].t + LIGHT) > 0) {
+                        head = 'The Sun has stopped shining, but nothing here has changed. Its last light is still on the way, and the Sun you see will vanish when it has passed.';
+                    } else if (v.top > 0) {
+                        head = 'The Sun has stopped shining, but nothing here has changed. It will set as usual before its last light has passed; then the twilight will go out.';
+                    } else {
+                        head = 'The Sun has stopped shining, but the twilight carries on. It will go out when the last light has passed.';
+                    }
+                } else if (fr.length === 1) {
+                    head = 'The Sun is shining again, but no sunlight is reaching you yet.'
+                        + (topAt(fr[0].t + LIGHT) > 0 ? '' : ' By the time it arrives the Sun will have set, so only the twilight will return.');
+                } else if (fr.length > 1) {
+                    head = `The Sun is ${emitting ? 'shining' : 'off'} right now. ${arriving ? 'Sunlight is still arriving here' : 'No sunlight is arriving here'}, with ${fr.length} changes still on their way.`;
                 } else if (!arriving) {
-                    head = 'Dark. The last light took 8 minutes 19 seconds to cross 149.6 million km.';
+                    head = topAt(t) > 0
+                        ? 'Dark. The Sun would still be in view, but it stopped shining and the last of its light has passed.'
+                        : 'Dark. The Sun had already set, and the twilight went out when the last of its light had passed.';
                 } else if (!atmoOn) {
                     head = v.hc + R_SUN > 0
                         ? 'No air: nothing bends the light and nothing colours it. The Sun sits exactly where it is.'
                         : 'Without air the Sun has already set. The sunset you were watching was bent over the horizon.';
                 } else if (v.top <= 0) {
-                    head = 'The Sun has set. The glow fades slowly, still lit by light that is eight minutes old.';
-                } else if (v.hc + R_SUN <= 0) {
-                    head = 'The Sun seems to rest on the sea. The dashed circle is where it really is: already below the horizon.';
+                    head = 'The Sun has set. The glow fades slowly, lit by light that is about eight minutes old.';
+                } else if (v.bot <= 5e-4) {
+                    head = 'The Sun appears to be on the horizon. The dashed circle is where it really is: in this standard atmosphere, already below it.';
                 } else {
-                    head = 'Every photon reaching you left the Sun 8 minutes 19 seconds ago. The dashed circle marks where the Sun really is.';
+                    head = 'The sunlight reaching you now left the Sun about eight minutes and nineteen seconds ago. The dashed circle marks where the Sun really is.';
+                }
+                if (fr.length) {
+                    sub = fr.slice(0, 2).map(e => `${e.on ? 'Light returns' : 'Darkness arrives'} in ${eta(e)}`).join(' · ')
+                        + (fr.length > 2 ? ' · …' : '');
                 }
                 setText(el.head, head);
                 setText(el.sub, sub);
 
-                setText(el.clock, t < 0 ? `${mmss(-t)} until the Sun touches the horizon` : `${mmss(t)} since the Sun touched the horizon`);
+                // The clock counts to first contact as it would be seen with the current atmosphere setting.
+                const rel = t - (atmoOn ? 0 : T_GEO_CONTACT);
+                setText(el.clock, atmoOn
+                    ? (rel < 0 ? `${mmss(-rel)} until the Sun appears to touch the horizon` : `${mmss(rel)} since the Sun appeared to touch the horizon`)
+                    : (rel < 0 ? `${mmss(-rel)} until the Sun's true lower edge reaches the horizon (no atmosphere)` : `${mmss(rel)} since the Sun's true lower edge reached the horizon (no atmosphere)`));
                 if (document.activeElement !== el.scrub || playing) el.scrub.value = Math.min(T1, t);
 
                 setText(el.app, !arriving ? 'not visible' : v.top <= 0 ? 'below horizon' : deg(cApp));
                 setText(el.tru, deg(v.hc));
                 setText(el.lift, arriving && v.top > 0 ? `${(cApp - v.hc).toFixed(2)}°` : '—');
+                setText(el.age, arriving ? AGE : '—');
 
                 setText(el.sun, emitting ? 'Switch off the Sun' : 'Switch the Sun back on');
-                el.sun.classList.toggle('relight', !emitting);
                 setText(el.atmo, `Atmosphere: ${atmoOn ? 'on' : 'off'}`);
                 el.atmo.setAttribute('aria-pressed', atmoOn);
                 setText(el.play, playing ? 'Pause' : 'Play');
@@ -910,7 +1028,7 @@
                         kissDone = true;
                         if (atmoOn && events.length === 0) { tn = 0; playing = false; }
                     }
-                    if (tn >= T1 && !flight(tn)) { tn = t < T1 ? T1 : tn; playing = false; }
+                    if (tn >= T1 && !fronts(tn).length) { tn = t < T1 ? T1 : tn; playing = false; }
                     t = tn;
                 }
                 atmo += ((atmoOn ? 1 : 0) - atmo) * Math.min(1, dt * 4);
@@ -924,18 +1042,29 @@
             function restart() {
                 t = T0; events = []; kissDone = false; playing = true; atmoOn = true;
             }
+            // Switch the Sun off at the start, so the dark arrives just before the Sun reaches the sea.
+            function demo() {
+                t = T0; events = [{ t: T0, on: false }]; kissDone = true; playing = true; atmoOn = true;
+            }
+
+            const fmtLong = sec => { sec = Math.round(sec); return `${Math.floor(sec / 60)} minutes ${sec % 60} seconds`; };
+            $('cmpLight').textContent = fmtLong(LIGHT);
+            $('cmpAir').textContent = fmtLong(EXTENSION);
 
             // ---- controls ----
             el.sun.addEventListener('click', () => {
                 events = events.filter(e => e.t <= t);
-                events.push({ t, on: !emitAt(t) });
+                const lastEv = events[events.length - 1];
+                // A second click at the very same instant cancels the first.
+                if (lastEv && lastEv.t === t) events.pop(); else events.push({ t, on: !emitAt(t) });
                 playing = true;
             });
             el.atmo.addEventListener('click', () => { atmoOn = !atmoOn; });
             el.play.addEventListener('click', () => {
-                if (!playing && t >= T1 && !flight(t)) restart(); else playing = !playing;
+                if (!playing && t >= T1 && !fronts(t).length) restart(); else playing = !playing;
             });
             $('restartBtn').addEventListener('click', restart);
+            $('demoBtn').addEventListener('click', demo);
             el.scrub.addEventListener('input', () => { t = +el.scrub.value; playing = false; kissDone = true; });
             document.querySelectorAll('.speed button').forEach(b => b.addEventListener('click', () => {
                 speed = +b.dataset.speed;
