@@ -11,7 +11,7 @@
 
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description"
-        content="An interactive sunset: switch off the Sun and wait eight minutes for the dark to arrive, then remove the atmosphere to see where the Sun really is.">
+        content="An interactive sunset: extinguish the Sun and wait eight minutes for the dark to arrive, then remove the atmosphere to see where the Sun really is.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://diamondsky.au/lab/last-light/">
 
@@ -409,7 +409,7 @@
     <main class="wide">
         <h1>LAST LIGHT</h1>
         <p class="lede">
-            A sunset is old light, bent. Switch off the Sun and see how long the news takes to arrive.
+            A sunset is old light, bent. Extinguish the Sun and see how long the news takes to arrive.
             Then take away the air and see where the Sun really is.
         </p>
 
@@ -421,10 +421,9 @@
         <p class="status"><strong id="statusHead" aria-live="polite"></strong> <span id="statusSub"></span></p>
 
         <div class="controls">
-            <button id="demoBtn" class="primary" type="button">Run the eight-minute demo</button>
-            <button id="sunBtn" class="outline" type="button">Switch off the Sun</button>
+            <button id="playBtn" class="primary" type="button">Play the sunset</button>
+            <button id="sunBtn" class="outline" type="button">Extinguish the Sun</button>
             <button id="atmoBtn" type="button" aria-pressed="true">Atmosphere: on</button>
-            <button id="playBtn" type="button">Play</button>
             <div class="speed" role="group" aria-label="Playback speed">
                 <button type="button" data-speed="1" aria-pressed="false">1×</button>
                 <button type="button" data-speed="10" aria-pressed="false">10×</button>
@@ -492,9 +491,9 @@
                 same sunset. No signal can outrun the last light, so there is no way even to know.
             </p>
             <p>
-                The demo button above shows it at its clearest: the Sun is switched off while still well clear
-                of the sea, and carries on sinking for eight more minutes before it vanishes. Switch it off
-                later and it sets in the ordinary way first; the dark then arrives during twilight.
+                It is clearest if you extinguish the Sun at the very start, while it is still well clear of
+                the sea: it carries on sinking for eight more minutes before it vanishes. Extinguish it later
+                and it sets in the ordinary way first; the dark then arrives during twilight.
             </p>
 
             <h2>The Sun that isn't there</h2>
@@ -642,7 +641,7 @@
 
             // ---- state ----
             let t = T0;
-            let playing = false;   // starts paused; the demo button or Play sets it going
+            let playing = false;   // starts paused, so there is time to extinguish the Sun first
             let speed = 30;
             let atmoOn = true;
             let atmo = 1;          // animated 0..1
@@ -941,7 +940,7 @@
                 ctx.beginPath(); ctx.arc(x1, y, 7, 0, 6.2832); ctx.stroke();
 
                 ctx.fillStyle = '#c9d3e2';
-                ctx.fillText(on ? 'Sun' : 'Sun (off)', Math.max(x0, 30), y + 36);
+                ctx.fillText(on ? 'Sun' : 'Sun (out)', Math.max(x0, 30), y + 36);
                 ctx.fillText('Earth 8:19', Math.min(x1, W - 32), y + 36);
             }
 
@@ -976,7 +975,7 @@
                     head = 'The Sun is shining again, but no sunlight is reaching you yet.'
                         + (topAt(fr[0].t + LIGHT) > 0 ? '' : ' By the time it arrives the Sun will have set, so only the twilight will return.');
                 } else if (fr.length > 1) {
-                    head = `The Sun is ${emitting ? 'shining' : 'off'} right now. ${arriving ? 'Sunlight is still arriving here' : 'No sunlight is arriving here'}, with ${fr.length} changes still on their way.`;
+                    head = `The Sun is ${emitting ? 'shining' : 'out'} right now. ${arriving ? 'Sunlight is still arriving here' : 'No sunlight is arriving here'}, with ${fr.length} changes still on their way.`;
                 } else if (!arriving) {
                     head = topAt(t) > 0
                         ? 'Dark. The Sun would still be in view, but it stopped shining and the last of its light has passed.'
@@ -991,6 +990,9 @@
                     head = 'The Sun appears to be on the horizon. The dashed circle is where it really is: in this standard atmosphere, already below it.';
                 } else {
                     head = 'The sunlight reaching you now left the Sun about eight minutes and nineteen seconds ago. The dashed circle marks where the Sun really is.';
+                }
+                if (!playing && t <= T0 && !events.length) {
+                    sub = 'Press play to watch it set, or extinguish the Sun first to see how long the dark takes to arrive.';
                 }
                 if (fr.length) {
                     sub = fr.slice(0, 2).map(e => `${e.on ? 'Light returns' : 'Darkness arrives'} in ${eta(e)}`).join(' · ')
@@ -1011,10 +1013,10 @@
                 setText(el.lift, arriving && v.top > 0 ? `${(cApp - v.hc).toFixed(2)}°` : '—');
                 setText(el.age, arriving ? AGE : '—');
 
-                setText(el.sun, emitting ? 'Switch off the Sun' : 'Switch the Sun back on');
+                setText(el.sun, emitting ? 'Extinguish the Sun' : 'Reignite the Sun');
                 setText(el.atmo, `Atmosphere: ${atmoOn ? 'on' : 'off'}`);
                 el.atmo.setAttribute('aria-pressed', atmoOn);
-                setText(el.play, playing ? 'Pause' : 'Play');
+                setText(el.play, playing ? 'Pause' : t <= T0 ? 'Play the sunset' : 'Play');
                 el.bend.classList.toggle('no-atmo', !atmoOn);
             }
 
@@ -1039,12 +1041,9 @@
                 requestAnimationFrame(frame);
             }
 
+            // Back to the paused start, so the Sun can be extinguished with the whole sunset still to run.
             function restart() {
-                t = T0; events = []; kissDone = false; playing = true; atmoOn = true;
-            }
-            // Switch the Sun off at the start, so the dark arrives just before the Sun reaches the sea.
-            function demo() {
-                t = T0; events = [{ t: T0, on: false }]; kissDone = true; playing = true; atmoOn = true;
+                t = T0; events = []; kissDone = false; playing = false; atmoOn = true;
             }
 
             const fmtLong = sec => { sec = Math.round(sec); return `${Math.floor(sec / 60)} minutes ${sec % 60} seconds`; };
@@ -1061,10 +1060,9 @@
             });
             el.atmo.addEventListener('click', () => { atmoOn = !atmoOn; });
             el.play.addEventListener('click', () => {
-                if (!playing && t >= T1 && !fronts(t).length) restart(); else playing = !playing;
+                if (!playing && t >= T1 && !fronts(t).length) { restart(); playing = true; } else playing = !playing;
             });
             $('restartBtn').addEventListener('click', restart);
-            $('demoBtn').addEventListener('click', demo);
             el.scrub.addEventListener('input', () => { t = +el.scrub.value; playing = false; kissDone = true; });
             document.querySelectorAll('.speed button').forEach(b => b.addEventListener('click', () => {
                 speed = +b.dataset.speed;
